@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodCare - Waste & Expiry Management</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:#f4f7f5;
+  color:#26352b;
+}
+
+.sidebar {
+  width:240px;
+  height:100vh;
+  position:fixed;
+  background:#174d35;
+  color:white;
+  padding:25px 18px;
+}
+
+.sidebar h2 {
+  margin-bottom:8px;
+}
+
+.sidebar p {
+  color:#b8d9c5;
+  font-size:12px;
+  margin-bottom:35px;
+}
+
+.sidebar a {
+  display:block;
+  padding:14px;
+  color:white;
+  text-decoration:none;
+  border-radius:8px;
+  margin-bottom:8px;
+}
+
+.sidebar a:hover {
+  background:#28744e;
+}
+
+main {
+  margin-left:240px;
+  padding:30px;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:30px;
+}
+
+header p {
+  color:#718078;
+  margin-top:8px;
+}
+
+section {
+  background:white;
+  padding:24px;
+  margin-bottom:25px;
+  border-radius:12px;
+  box-shadow:0 3px 12px #00000008;
+}
+
+section h2 {
+  margin-bottom:20px;
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+
+.card {
+  padding:22px;
+  border-radius:10px;
+  background:#e9f5ed;
+}
+
+.card p {
+  font-size:14px;
+  color:#547060;
+}
+
+.card h2 {
+  margin-top:12px;
+  font-size:30px;
+  color:#17613c;
+}
+
+form {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+input,select {
+  padding:12px;
+  border:1px solid #d5ded8;
+  border-radius:7px;
+  flex:1;
+  min-width:130px;
+}
+
+button {
+  padding:12px 18px;
+  background:#20834e;
+  color:white;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#145c36;
+}
+
+.delete {
+  background:#d94141;
+  padding:8px 12px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  min-width:600px;
+  border-collapse:collapse;
+}
+
+th,td {
+  padding:14px 12px;
+  text-align:left;
+  border-bottom:1px solid #e8eee9;
+}
+
+th {
+  background:#edf6ef;
+}
+
+.status {
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.safe {
+  background:#d9f5e2;
+  color:#16733c;
+}
+
+.warning {
+  background:#fff0c8;
+  color:#996400;
+}
+
+.danger {
+  background:#ffe0e0;
+  color:#b32424;
+}
+
+.alert {
+  padding:12px;
+  border-radius:8px;
+  background:#fff4db;
+  color:#875a00;
+  margin-bottom:10px;
+}
+
+.report-box {
+  background:#eff8f1;
+  padding:20px;
+  border-radius:10px;
+  line-height:2;
+}
+
+#search {
+  width:100%;
+  margin-bottom:15px;
+}
+
+#wasteHistory {
+  line-height:2;
+  margin-top:15px;
+}
+
+footer {
+  text-align:center;
+  color:#777;
+  padding:20px;
+}
+
+@media(max-width:900px) {
+  .cards {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(max-width:600px) {
+  .sidebar {
+    width:100%;
+    height:auto;
+    position:relative;
+  }
+
+  .sidebar a {
+    display:inline-block;
+    padding:9px;
+    font-size:13px;
+  }
+
+  main {
+    margin-left:0;
+    padding:15px;
+  }
+
+  header {
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .cards {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  section {
+    padding:15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>🥬 FoodCare</h2>
+  <p>Smart Food Management</p>
+
+  <a href="#dashboard">🏠 Dashboard</a>
+  <a href="#inventory">📦 Inventory</a>
+  <a href="#alerts">🔔 Expiry Alerts</a>
+  <a href="#waste">♻️ Waste Management</a>
+  <a href="#reports">📊 Reports</a>
+</div>
+
+<main>
+
+<header>
+  <div>
+    <h1>Food Waste Reduction</h1>
+    <p>Manage inventory, prevent food expiry and reduce waste.</p>
+  </div>
+  <strong id="today"></strong>
+</header>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard">
+  <h2>Dashboard Overview</h2>
+
+  <div class="cards">
+    <div class="card">
+      <p>Total Products</p>
+      <h2 id="total">0</h2>
+    </div>
+
+    <div class="card">
+      <p>Expiring Soon</p>
+      <h2 id="soon">0</h2>
+    </div>
+
+    <div class="card">
+      <p>Expired Products</p>
+      <h2 id="expired">0</h2>
+    </div>
+
+    <div class="card">
+      <p>Food Waste (kg)</p>
+      <h2 id="wasteTotal">0</h2>
+    </div>
+  </div>
+</section>
+
+<!-- INVENTORY -->
+
+<section id="inventory">
+  <h2>📦 Inventory Management</h2>
+
+  <form id="foodForm">
+    <input id="name" placeholder="Food name" required>
+
+    <input id="quantity" type="number"
+      min="0.01" step="0.01"
+      placeholder="Quantity (kg)" required>
+
+    <input id="expiry" type="date" required>
+
+    <button type="submit">+ Add Product</button>
+  </form>
+
+  <input id="search" placeholder="🔍 Search products...">
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Food Name</th>
+          <th>Quantity (kg)</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryList"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- EXPIRY ALERTS -->
+
+<section id="alerts">
+  <h2>🔔 Expiry Alerts</h2>
+  <div id="alertList"></div>
+</section>
+
+<!-- WASTE MANAGEMENT -->
+
+<section id="waste">
+  <h2>♻️ Food Waste Management</h2>
+
+  <form id="wasteForm">
+    <input id="wasteName"
+      placeholder="Food name" required>
+
+    <input id="wasteQty" type="number"
+      min="0.01" step="0.01"
+      placeholder="Waste quantity (kg)" required>
+
+    <select id="reason">
+      <option>Expired</option>
+      <option>Spoiled</option>
+      <option>Overproduction</option>
+      <option>Damaged</option>
+      <option>Other</option>
+    </select>
+
+    <button type="submit">Record Waste</button>
+  </form>
+
+  <h3>Total Waste: <span id="wasteDisplay">0 kg</span></h3>
+
+  <div id="wasteHistory"></div>
+</section>
+
+<!-- REPORTS -->
+
+<section id="reports">
+  <h2>📊 Reports & Analytics</h2>
+
+  <div class="report-box">
+    <p>Safe Products: <strong id="safe">0</strong></p>
+    <p>Expiring Soon: <strong id="reportSoon">0</strong></p>
+    <p>Expired Products: <strong id="reportExpired">0</strong></p>
+    <p>Total Food Waste: <strong id="reportWaste">0 kg</strong></p>
+
+    <button onclick="downloadReport()">
+      Download Inventory CSV
+    </button>
+  </div>
+</section>
+
+<footer>
+  <p>FoodCare | Food Waste Reduction & Expiry Management System</p>
+</footer>
+
+</main>
+
+<script>
+
+// LOAD DATA
+
+let products = JSON.parse(
+  localStorage.getItem("foodProducts") || "[]"
+);
+
+let wastes = JSON.parse(
+  localStorage.getItem("foodWastes") || "[]"
+);
+
+const $ = id => document.getElementById(id);
+
+$("today").textContent =
+  new Date().toLocaleDateString();
+
+// SAVE DATA
+
+function save() {
+  localStorage.setItem(
+    "foodProducts",
+    JSON.stringify(products)
+  );
+
+  localStorage.setItem(
+    "foodWastes",
+    JSON.stringify(wastes)
+  );
+}
+
+// EXPIRY STATUS
+
+function getStatus(date) {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const expiry = new Date(date + "T00:00:00");
+
+  const days = Math.ceil(
+    (expiry - today) / 86400000
+  );
+
+  if(days < 0) {
+    return {
+      text:"Expired",
+      cls:"danger",
+      days
+    };
+  }
+
+  if(days <= 7) {
+    return {
+      text:"Expiring Soon",
+      cls:"warning",
+      days
+    };
+  }
+
+  return {
+    text:"Safe",
+    cls:"safe",
+    days
+  };
+}
+
+// ADD PRODUCT
+
+$("foodForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  products.push({
+    id:crypto.randomUUID(),
+    name:$("name").value.trim(),
+    quantity:Number($("quantity").value),
+    expiry:$("expiry").value
+  });
+
+  save();
+  this.reset();
+  render();
+});
+
+// DISPLAY INVENTORY
+
+function render() {
+  const query = $("search").value.toLowerCase();
+
+  let total = 0;
+  let soon = 0;
+  let expired = 0;
+  let safe = 0;
+
+  $("inventoryList").innerHTML = "";
+  $("alertList").innerHTML = "";
+
+  products.forEach(p => {
+    const status = getStatus(p.expiry);
+
+    total++;
+
+    if(status.text === "Expired") expired++;
+    else if(status.text === "Expiring Soon") soon++;
+    else safe++;
+
+    // INVENTORY TABLE
+
+    if(p.name.toLowerCase().includes(query)) {
+      const tr = document.createElement("tr");
+
+      [p.name,p.quantity.toFixed(2),p.expiry]
+        .forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+      const statusCell = document.createElement("td");
+      const badge = document.createElement("span");
+
+      badge.className = "status " + status.cls;
+      badge.textContent = status.text;
+
+      statusCell.appendChild(badge);
+      tr.appendChild(statusCell);
+
+      const action = document.createElement("td");
+      const btn = document.createElement("button");
+
+      btn.textContent = "Delete";
+      btn.className = "delete";
+
+      btn.onclick = () => {
+        products = products.filter(
+          x => x.id !== p.id
+        );
+
+        save();
+        render();
+      };
+
+      action.appendChild(btn);
+      tr.appendChild(action);
+
+      $("inventoryList").appendChild(tr);
+    }
+
+    // EXPIRY ALERTS
+
+    if(status.text !== "Safe") {
+      const alert = document.createElement("div");
+      alert.className = "alert";
+
+      alert.textContent =
+        status.text === "Expired"
+        ? `${p.name} - Expired ${Math.abs(status.days)} day(s) ago. Remove from usable stock.`
+        : `${p.name} - Expires in ${status.days} day(s). Prioritize safe usage.`;
+
+      $("alertList").appendChild(alert);
+    }
+  });
+
+  if(!$("alertList").children.length) {
+    $("alertList").textContent =
+      "No expiry alerts. All products are currently safe.";
+  }
+
+  // DASHBOARD
+
+  $("total").textContent = total;
+  $("soon").textContent = soon;
+  $("expired").textContent = expired;
+  $("safe").textContent = safe;
+
+  $("reportSoon").textContent = soon;
+  $("reportExpired").textContent = expired;
+
+  // WASTE TOTAL
+
+  const wasteTotal = wastes.reduce(
+    (sum,w) => sum + w.quantity,0
+  );
+
+  $("wasteTotal").textContent =
+    wasteTotal.toFixed(2);
+
+  $("wasteDisplay").textContent =
+    wasteTotal.toFixed(2) + " kg";
+
+  $("reportWaste").textContent =
+    wasteTotal.toFixed(2) + " kg";
+
+  // WASTE HISTORY
+
+  $("wasteHistory").innerHTML = "";
+
+  wastes.forEach(w => {
+    const p = document.createElement("p");
+
+    p.textContent =
+      `${w.name}: ${w.quantity} kg - ${w.reason}`;
+
+    $("wasteHistory").appendChild(p);
+  });
+}
+
+// SEARCH
+
+$("search").addEventListener("input",render);
+
+// RECORD WASTE
+
+$("wasteForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  wastes.push({
+    name:$("wasteName").value.trim(),
+    quantity:Number($("wasteQty").value),
+    reason:$("reason").value,
+    date:new Date().toISOString()
+  });
+
+  save();
+  this.reset();
+  render();
+});
+
+// DOWNLOAD CSV REPORT
+
+function downloadReport() {
+  const rows = [
+    ["Food Name","Quantity (kg)","Expiry Date","Status"],
+    ...products.map(p => [
+      p.name,
+      p.quantity,
+      p.expiry,
+      getStatus(p.expiry).text
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(v =>
+      `"${String(v).replace(/"/g,'""')}"`
+    ).join(",")
+  ).join("\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    {type:"text/csv;charset=utf-8;"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "FoodCare_Report.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+// INITIALIZE
+
+render();
+
+</script>
+
+</body>
+</html>
